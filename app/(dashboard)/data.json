@@ -1,0 +1,182 @@
+[
+  {
+    "id": 1,
+    "header": "LinkedIn Jobs",
+    "type": "Job Board",
+    "status": "Active",
+    "target": "500",
+    "limit": "50",
+    "reviewer": "Sarah Chen"
+  },
+  {
+    "id": 2,
+    "header": "Indeed",
+    "type": "Aggregator",
+    "status": "Active",
+    "target": "800",
+    "limit": "80",
+    "reviewer": "Sarah Chen"
+  },
+  {
+    "id": 3,
+    "header": "Glassdoor",
+    "type": "Job Board",
+    "status": "Active",
+    "target": "400",
+    "limit": "40",
+    "reviewer": "Omar Haddad"
+  },
+  {
+    "id": 4,
+    "header": "Bayt",
+    "type": "Job Board",
+    "status": "Active",
+    "target": "300",
+    "limit": "30",
+    "reviewer": "Omar Haddad"
+  },
+  {
+    "id": 5,
+    "header": "ZipRecruiter",
+    "type": "Aggregator",
+    "status": "Paused",
+    "target": "250",
+    "limit": "25",
+    "reviewer": "Assign owner"
+  },
+  {
+    "id": 6,
+    "header": "Monster",
+    "type": "Job Board",
+    "status": "Active",
+    "target": "350",
+    "limit": "35",
+    "reviewer": "Emily Whalen"
+  },
+  {
+    "id": 7,
+    "header": "RemoteOK",
+    "type": "Remote Jobs",
+    "status": "Active",
+    "target": "150",
+    "limit": "15",
+    "reviewer": "Sarah Chen"
+  },
+  {
+    "id": 8,
+    "header": "We Work Remotely",
+    "type": "Remote Jobs",
+    "status": "Active",
+    "target": "120",
+    "limit": "12",
+    "reviewer": "Emily Whalen"
+  },
+  {
+    "id": 9,
+    "header": "Wellfound",
+    "type": "Job Board",
+    "status": "Error",
+    "target": "200",
+    "limit": "20",
+    "reviewer": "Omar Haddad"
+  },
+  {
+    "id": 10,
+    "header": "Dice",
+    "type": "Job Board",
+    "status": "Active",
+    "target": "180",
+    "limit": "18",
+    "reviewer": "Sarah Chen"
+  },
+  {
+    "id": 11,
+    "header": "SimplyHired",
+    "type": "Aggregator",
+    "status": "Paused",
+    "target": "220",
+    "limit": "22",
+    "reviewer": "Assign owner"
+  },
+  {
+    "id": 12,
+    "header": "CareerBuilder",
+    "type": "Job Board",
+    "status": "Active",
+    "target": "260",
+    "limit": "26",
+    "reviewer": "Emily Whalen"
+  },
+  {
+    "id": 13,
+    "header": "Naukri",
+    "type": "Job Board",
+    "status": "Active",
+    "target": "600",
+    "limit": "60",
+    "reviewer": "Omar Haddad"
+  },
+  {
+    "id": 14,
+    "header": "Reed",
+    "type": "Job Board",
+    "status": "Active",
+    "target": "280",
+    "limit": "28",
+    "reviewer": "Sarah Chen"
+  },
+  {
+    "id": 15,
+    "header": "Totaljobs",
+    "type": "Job Board",
+    "status": "Paused",
+    "target": "240",
+    "limit": "24",
+    "reviewer": "Assign owner"
+  },
+  {
+    "id": 16,
+    "header": "StepStone",
+    "type": "Job Board",
+    "status": "Active",
+    "target": "320",
+    "limit": "32",
+    "reviewer": "Emily Whalen"
+  },
+  {
+    "id": 17,
+    "header": "Seek",
+    "type": "Job Board",
+    "status": "Active",
+    "target": "300",
+    "limit": "30",
+    "reviewer": "Omar Haddad"
+  },
+  {
+    "id": 18,
+    "header": "JobStreet",
+    "type": "Job Board",
+    "status": "Active",
+    "target": "270",
+    "limit": "27",
+    "reviewer": "Sarah Chen"
+  },
+  {
+    "id": 19,
+    "header": "Upwork",
+    "type": "Freelance",
+    "status": "Paused",
+    "target": "100",
+    "limit": "10",
+    "reviewer": "Assign owner"
+  },
+  {
+    "id": 20,
+    "header": "Robert Half",
+    "type": "Staffing Agency",
+    "status": "Active",
+    "target": "140",
+    "limit": "14",
+    "reviewer": "Emily Whalen"
+  }
+]
