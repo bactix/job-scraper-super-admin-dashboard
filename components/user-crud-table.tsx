@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   Dialog,
   DialogContent,
@@ -64,8 +65,12 @@ import {
 export type CrudField = {
   key: string
   label: string
-  type?: "text" | "email"
+  type?: "text" | "email" | "date" | "textarea"
   options?: string[]
+  multiple?: boolean
+  autoDate?: boolean
+  hideFromTable?: boolean
+  section?: string
 }
 
 export type CrudRow = {
@@ -80,6 +85,7 @@ export function UserCrudTable({
   fields,
   initialRows,
   readOnly = false,
+  resetPassword = false,
 }: {
   title: string
   description: string
@@ -87,6 +93,7 @@ export function UserCrudTable({
   fields: CrudField[]
   initialRows: CrudRow[]
   readOnly?: boolean
+  resetPassword?: boolean
 }) {
   const [rows, setRows] = React.useState<CrudRow[]>(initialRows)
   const [search, setSearch] = React.useState("")
@@ -97,10 +104,26 @@ export function UserCrudTable({
   const [pageIndex, setPageIndex] = React.useState(0)
   const [pageSize, setPageSize] = React.useState(10)
 
+  const formFields = fields.filter((f) => !f.autoDate)
+  const sections = React.useMemo(() => {
+    const map = new Map<string, CrudField[]>()
+    formFields.forEach((f) => {
+      const name = f.section ?? "Details"
+      if (!map.has(name)) map.set(name, [])
+      map.get(name)!.push(f)
+    })
+    return Array.from(map.entries())
+  }, [formFields])
+
   const openAdd = () => {
     setEditing(null)
     setForm(
-      Object.fromEntries(fields.map((f) => [f.key, f.options?.[0] ?? ""]))
+      Object.fromEntries(
+        formFields.map((f) => [
+          f.key,
+          f.multiple ? "" : (f.options?.[0] ?? ""),
+        ])
+      )
     )
     setDialogOpen(true)
   }
@@ -108,14 +131,16 @@ export function UserCrudTable({
   const openEdit = (row: CrudRow) => {
     setEditing(row)
     setForm(
-      Object.fromEntries(fields.map((f) => [f.key, String(row[f.key] ?? "")]))
+      Object.fromEntries(
+        formFields.map((f) => [f.key, String(row[f.key] ?? "")])
+      )
     )
     setDialogOpen(true)
   }
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (fields.some((f) => !form[f.key]?.trim())) {
+    if (formFields.some((f) => !form[f.key]?.trim())) {
       toast.error("Please fill in all fields")
       return
     }
@@ -125,9 +150,13 @@ export function UserCrudTable({
       )
       toast.success(`${entityLabel} updated`)
     } else {
+      const today = new Date().toISOString().slice(0, 10)
+      const autoDates = Object.fromEntries(
+        fields.filter((f) => f.autoDate).map((f) => [f.key, today])
+      )
       setRows((prev) => [
         ...prev,
-        { id: Math.max(0, ...prev.map((r) => r.id)) + 1, ...form },
+        { id: Math.max(0, ...prev.map((r) => r.id)) + 1, ...form, ...autoDates },
       ])
       toast.success(`${entityLabel} added`)
     }
@@ -184,9 +213,11 @@ export function UserCrudTable({
         <Table>
           <TableHeader className="bg-muted">
             <TableRow>
-              {fields.map((f) => (
-                <TableHead key={f.key}>{f.label}</TableHead>
-              ))}
+              {fields
+                .filter((f) => !f.hideFromTable)
+                .map((f) => (
+                  <TableHead key={f.key}>{f.label}</TableHead>
+                ))}
               {!readOnly && <TableHead className="w-10" />}
             </TableRow>
           </TableHeader>
@@ -194,9 +225,26 @@ export function UserCrudTable({
             {paged.length ? (
               paged.map((row) => (
                 <TableRow key={row.id}>
-                  {fields.map((f) => (
+                  {fields
+                    .filter((f) => !f.hideFromTable)
+                    .map((f) => (
                     <TableCell key={f.key}>
-                      {f.key === "status" ? (
+                      {f.multiple ? (
+                        <div className="flex max-w-60 flex-wrap gap-1">
+                          {String(row[f.key] ?? "")
+                            .split(", ")
+                            .filter(Boolean)
+                            .map((value) => (
+                              <Badge
+                                key={value}
+                                variant="outline"
+                                className="px-1.5 text-muted-foreground"
+                              >
+                                {value}
+                              </Badge>
+                            ))}
+                        </div>
+                      ) : f.key === "status" ? (
                         <Badge
                           variant="outline"
                           className="px-1.5 text-muted-foreground"
@@ -232,10 +280,21 @@ export function UserCrudTable({
                           <EllipsisVerticalIcon />
                           <span className="sr-only">Open menu</span>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-32">
+                        <DropdownMenuContent align="end" className="w-44">
                           <DropdownMenuItem onClick={() => openEdit(row)}>
                             Edit
                           </DropdownMenuItem>
+                          {resetPassword && (
+                            <DropdownMenuItem
+                              onClick={() =>
+                                toast.success(
+                                  `Password reset link sent to ${row.email}`
+                                )
+                              }
+                            >
+                              Reset Password
+                            </DropdownMenuItem>
+                          )}
                           <DropdownMenuSeparator />
                           <DropdownMenuItem
                             variant="destructive"
@@ -252,7 +311,7 @@ export function UserCrudTable({
             ) : (
               <TableRow>
                 <TableCell
-                  colSpan={fields.length + (readOnly ? 0 : 1)}
+                  colSpan={fields.filter((f) => !f.hideFromTable).length + (readOnly ? 0 : 1)}
                   className="h-24 text-center"
                 >
                   No results.
@@ -346,7 +405,7 @@ export function UserCrudTable({
       </div>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent>
+        <DialogContent className="flex max-h-[90vh] flex-col sm:max-w-6xl">
           <DialogHeader>
             <DialogTitle>
               {editing ? `Edit ${entityLabel}` : `Add ${entityLabel}`}
@@ -357,45 +416,131 @@ export function UserCrudTable({
                 : `Fill in the details to create a new ${entityLabel.toLowerCase()}.`}
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-            {fields.map((f) => (
-              <div key={f.key} className="flex flex-col gap-2">
-                <Label htmlFor={`field-${f.key}`}>{f.label}</Label>
-                {f.options ? (
-                  <Select
-                    value={form[f.key] ?? ""}
-                    onValueChange={(value) => {
-                      if (value !== null) {
-                        setForm((prev) => ({ ...prev, [f.key]: value }))
-                      }
-                    }}
-                    items={f.options.map((o) => ({ label: o, value: o }))}
-                  >
-                    <SelectTrigger id={`field-${f.key}`} className="w-full">
-                      <SelectValue placeholder={`Select ${f.label.toLowerCase()}`} />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        {f.options.map((o) => (
-                          <SelectItem key={o} value={o}>
-                            {o}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                ) : (
-                  <Input
-                    id={`field-${f.key}`}
-                    type={f.type ?? "text"}
-                    value={form[f.key] ?? ""}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, [f.key]: e.target.value }))
-                    }
-                  />
+          <form
+            onSubmit={handleSubmit}
+            className="flex min-h-0 flex-1 flex-col gap-4"
+          >
+            <div className="flex flex-col gap-6 overflow-y-auto p-1 -m-1">
+            {sections.map(([sectionName, sectionFields]) => (
+              <div
+                key={sectionName}
+                className={
+                  sections.length > 1
+                    ? "flex flex-col gap-4 rounded-lg border p-4"
+                    : "flex flex-col gap-4"
+                }
+              >
+                {sections.length > 1 && (
+                  <h3 className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">
+                    {sectionName}
+                  </h3>
                 )}
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {sectionFields.map((f) => (
+                    <div
+                      key={f.key}
+                      className={`flex flex-col gap-2 ${f.type === "textarea" ? "sm:col-span-2 lg:col-span-3" : ""}`}
+                    >
+                      <Label htmlFor={`field-${f.key}`}>{f.label}</Label>
+                      {f.options && f.multiple ? (
+                        <div className="grid grid-cols-2 gap-2">
+                          {f.options.map((option) => {
+                            const selected = (form[f.key] ?? "")
+                              .split(", ")
+                              .filter(Boolean)
+                            return (
+                              <label
+                                key={option}
+                                className="flex items-center gap-2 text-sm font-normal"
+                              >
+                                <Checkbox
+                                  checked={selected.includes(option)}
+                                  onCheckedChange={(checked) => {
+                                    const next = checked
+                                      ? [...selected, option]
+                                      : selected.filter((v) => v !== option)
+                                    const ordered = f.options!.filter((o) =>
+                                      next.includes(o)
+                                    )
+                                    setForm((prev) => ({
+                                      ...prev,
+                                      [f.key]: ordered.join(", "),
+                                    }))
+                                  }}
+                                />
+                                {option}
+                              </label>
+                            )
+                          })}
+                        </div>
+                      ) : f.options ? (
+                        <Select
+                          value={form[f.key] ?? ""}
+                          onValueChange={(value) => {
+                            if (value !== null) {
+                              setForm((prev) => ({ ...prev, [f.key]: value }))
+                            }
+                          }}
+                          items={f.options.map((o) => ({ label: o, value: o }))}
+                        >
+                          <SelectTrigger id={`field-${f.key}`} className="w-full">
+                            <SelectValue placeholder={`Select ${f.label.toLowerCase()}`} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectGroup>
+                              {f.options.map((o) => (
+                                <SelectItem key={o} value={o}>
+                                  {o}
+                                </SelectItem>
+                              ))}
+                            </SelectGroup>
+                          </SelectContent>
+                        </Select>
+                      ) : f.type === "textarea" ? (
+                        <textarea
+                          id={`field-${f.key}`}
+                          value={form[f.key] ?? ""}
+                          onChange={(e) =>
+                            setForm((prev) => ({
+                              ...prev,
+                              [f.key]: e.target.value,
+                            }))
+                          }
+                          className="min-h-32 rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                          placeholder={`Enter ${f.label.toLowerCase()}`}
+                        />
+                      ) : f.type === "date" ? (
+                        <input
+                          id={`field-${f.key}`}
+                          type="date"
+                          value={form[f.key] ?? ""}
+                          onChange={(e) =>
+                            setForm((prev) => ({
+                              ...prev,
+                              [f.key]: e.target.value,
+                            }))
+                          }
+                          className="rounded-md border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                        />
+                      ) : (
+                        <Input
+                          id={`field-${f.key}`}
+                          type={f.type ?? "text"}
+                          value={form[f.key] ?? ""}
+                          onChange={(e) =>
+                            setForm((prev) => ({
+                              ...prev,
+                              [f.key]: e.target.value,
+                            }))
+                          }
+                        />
+                      )}
+                    </div>
+                  ))}
+                </div>
               </div>
             ))}
+            </div>
             <DialogFooter>
               <Button
                 type="button"

@@ -51,18 +51,22 @@ const data = {
       ],
     },
     {
-      title: "Jobs",
+      title: "Opportunities",
       url: "#",
       icon: <BriefcaseIcon />,
       isActive: true,
       items: [
         {
-          title: "Scraped Jobs",
-          url: "/jobs/scraped",
+          title: "Scraped",
+          url: "/opportunities/scraped",
         },
         {
-          title: "Platform Jobs",
-          url: "/jobs/platform",
+          title: "Employers",
+          url: "/opportunities/employers",
+        },
+        {
+          title: "Wazzifa",
+          url: "/opportunities/wazzifa",
         },
       ],
     },
@@ -70,18 +74,15 @@ const data = {
       title: "Analytics",
       url: "#",
       icon: <ChartBarIcon />,
+      isActive: true,
       items: [
         {
-          title: "Overview",
-          url: "#",
+          title: "Scraped",
+          url: "/analytics/scraped",
         },
         {
-          title: "Source Performance",
-          url: "#",
-        },
-        {
-          title: "Trends",
-          url: "#",
+          title: "Employers",
+          url: "/analytics/employers",
         },
       ],
     },
@@ -89,6 +90,7 @@ const data = {
       title: "Sources",
       url: "#",
       icon: <GlobeIcon />,
+      isActive: true,
       items: [
         {
           title: "Platforms",
